@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>트립플래너 - 여행지 추천</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Noto Sans KR Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        skybrand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            300: '#7dd3fc',
+                            400: '#59bbe2',
+                            500: '#38bdf8',
+                            600: '#0284c7',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #ffffff;
+            color: #334155;
+            user-select: none;
+        }
+
+        /* 16:9 Aspect Ratio Container Frame for PC Presentation */
+        .pc-container {
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: #ffffff;
+        }
+
+        .view-transition {
+            animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-shadow {
+            box-shadow: 0 4px 20px -2px rgba(56, 189, 248, 0.15);
+        }
+    </style>
+</head>
+<body class="m-0 p-0 overflow-x-hidden">
+
+    <div class="pc-container min-h-screen flex flex-col justify-between">
+        
+        <!-- ================= TOP HEADER & SEARCH ================= -->
+        <header class="bg-white border-b border-slate-100 sticky top-0 z-50">
+            <div class="max-w-6xl mx-auto px-6 py-3">
+                <!-- Navigation Bar -->
+                <div class="flex items-center justify-between h-14">
+                    <!-- Logo -->
+                    <button onclick="navigateTo('home')" class="flex items-center gap-2 group focus:outline-none">
+                        <div class="w-9 h-9 rounded-full bg-skybrand-400 flex items-center justify-center text-white shadow-md group-hover:bg-skybrand-600 transition-colors">
+                            <i class="fa-solid fa-location-dot text-lg"></i>
+                        </div>
+                        <span class="text-2xl font-bold tracking-tight text-slate-800">트립플래너</span>
+                    </button>
+
+                    <!-- Nav Links -->
+                    <nav class="hidden md:flex items-center gap-8 text-[15px] font-medium text-slate-600">
+                        <button onclick="navigateTo('home')" id="nav-home" class="text-skybrand-400 font-semibold border-b-2 border-skybrand-400 pb-0.5">홈</button>
+                        <button onclick="navigateTo('list')" id="nav-list" class="hover:text-skybrand-400 transition-colors">추천 여행지</button>
+                        <a href="#" class="hover:text-skybrand-400 transition-colors">테마 여행</a>
+                        <a href="#" class="hover:text-skybrand-400 transition-colors">고객센터</a>
+                    </nav>
+
+                    <!-- Auth Actions -->
+                    <div class="flex items-center gap-4 text-sm font-medium">
+                        <button class="text-slate-600 hover:text-skybrand-600 px-2 py-1">로그인</button>
+                        <button class="bg-skybrand-400 hover:bg-skybrand-600 text-white px-4 py-2 rounded-full font-semibold transition-colors shadow-sm">회원가입</button>
+                    </div>
+                </div>
+
+                <!-- Search Input Header Component -->
+                <div class="mt-2 mb-2 flex justify-center">
+                    <div class="relative w-full max-w-lg">
+                        <input type="text" 
+                               placeholder="어디로 떠날까요?" 
+                               class="w-full px-6 py-2.5 pr-12 text-sm bg-white border-2 border-slate-800 rounded-full focus:outline-none focus:border-skybrand-400 transition-all placeholder-slate-500 font-medium text-slate-800 shadow-sm"
+                               onkeypress="if(event.key === 'Enter') navigateTo('list')">
+                        <button onclick="navigateTo('list')" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-800 hover:text-skybrand-600">
+                            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================= MAIN CONTENT VIEWS ================= -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-6 flex flex-col justify-center">
+            
+            <!-- ---------------- PAGE 1: HOME VIEW ---------------- -->
+            <section id="view-home" class="view-transition space-y-6">
+                <!-- Hero Recommendation Banner Card -->
+                <div class="relative w-full h-[360px] rounded-2xl overflow-hidden shadow-lg group">
+                    <!-- Gyeongpodai SVG Illustration Banner -->
+                    <div class="w-full h-full">
+                        <svg class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="sky-home" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#fde047" />
+                                    <stop offset="35%" stop-color="#fdba74" />
+                                    <stop offset="70%" stop-color="#38bdf8" />
+                                    <stop offset="100%" stop-color="#0284c7" />
+                                </linearGradient>
+                                <linearGradient id="sea-home" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#0284c7" />
+                                    <stop offset="100%" stop-color="#075985" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Sky -->
+                            <rect width="1200" height="600" fill="url(#sky-home)" />
+                            <!-- Sun -->
+                            <circle cx="950" cy="220" r="80" fill="#f97316" opacity="0.8" />
+                            <circle cx="950" cy="220" r="110" fill="#fef08a" opacity="0.25" />
+                            <!-- Mountains/Hills in Background -->
+                            <path d="M0,420 Q250,340 500,400 T1000,360 T1200,390 L1200,600 L0,600 Z" fill="#0c4a6e" opacity="0.5" />
+                            <!-- Sea/Lake Body -->
+                            <rect y="420" width="1200" height="180" fill="url(#sea-home)" />
+                            <!-- Waves -->
+                            <path d="M0,460 Q300,440 600,460 T1200,450 L1200,600 L0,600 Z" fill="#0284c7" opacity="0.6" />
+                            <path d="M0,500 Q200,480 400,500 T800,490 T1200,510 L1200,600 L0,600 Z" fill="#38bdf8" opacity="0.4" />
+                            <path d="M0,540 Q350,520 700,540 T1200,535 L1200,600 L0,600 Z" fill="#e0f2fe" opacity="0.5" />
+                            <!-- Pine Tree Silhouettes Left -->
+                            <path d="M60,430 L90,320 L120,430 Z M75,370 L90,280 L105,370 Z M40,440 L65,350 L90,440 Z" fill="#064e3b" />
+                            <rect x="85" y="420" width="10" height="40" fill="#451a03" />
+                            <!-- Gyeongpodai Traditional Pavilion -->
+                            <g transform="translate(680, 250)">
+                                <!-- Foundation Platform -->
+                                <rect x="50" y="150" width="300" height="30" fill="#e2e8f0" rx="4" />
+                                <rect x="40" y="175" width="320" height="15" fill="#cbd5e1" rx="2" />
+                                <!-- Pillars -->
+                                <rect x="70" y="90" width="14" height="60" fill="#78350f" />
+                                <rect x="130" y="90" width="14" height="60" fill="#78350f" />
+                                <rect x="190" y="90" width="14" height="60" fill="#78350f" />
+                                <rect x="250" y="90" width="14" height="60" fill="#78350f" />
+                                <rect x="310" y="90" width="14" height="60" fill="#78350f" />
+                                <!-- Dancheong Beam (Traditional Patterns) -->
+                                <rect x="55" y="80" width="290" height="14" fill="#059669" />
+                                <rect x="55" y="74" width="290" height="6" fill="#dc2626" />
+                                <!-- Roof Layer 1 -->
+                                <path d="M30,80 L60,40 L340,40 L370,80 Z" fill="#1e293b" />
+                                <path d="M20,85 C150,75 250,75 380,85 L370,75 C250,65 150,65 30,75 Z" fill="#0f172a" />
+                                <!-- Top Roof Ridge -->
+                                <path d="M100,40 L200,15 L300,40 Z" fill="#334155" />
+                                <line x1="90" y1="40" x2="310" y2="40" stroke="#f59e0b" stroke-width="4" />
+                            </g>
+                            <!-- Foreground Beach Shore -->
+                            <path d="M0,550 Q400,500 1200,560 L1200,600 L0,600 Z" fill="#fef08a" opacity="0.7" />
+                        </svg>
+                    </div>
+                    <!-- Overlay with Gradient -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-8 text-white pointer-events-none">
+                        <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-2">오늘의 추천 여행지</h2>
+                        <p class="text-lg md:text-xl font-medium text-slate-200">강릉 경포대 & 경포호</p>
+                    </div>
+                </div>
+
+                <!-- Action Button: Go to List -->
+                <div class="flex justify-center pt-2">
+                    <button onclick="navigateTo('list')" 
+                            class="w-full max-w-lg bg-skybrand-400 hover:bg-skybrand-600 text-white text-lg font-bold py-3.5 px-8 rounded-2xl transition-all transform active:scale-95 shadow-md flex items-center justify-center gap-2">
+                        여행지 목록 보기
+                    </button>
+                </div>
+
+                <!-- 3 Theme Filter Buttons -->
+                <div class="grid grid-cols-3 gap-4 md:gap-6 max-w-2xl mx-auto pt-2">
+                    <button onclick="navigateTo('list')" class="bg-skybrand-400 hover:bg-skybrand-600 text-white rounded-2xl p-5 flex flex-col items-center justify-center gap-2 transition-all shadow-md group">
+                        <i class="fa-regular fa-snowflake text-3xl group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-base">겨울 여행</span>
+                    </button>
+
+                    <button onclick="navigateTo('list')" class="bg-skybrand-400 hover:bg-skybrand-600 text-white rounded-2xl p-5 flex flex-col items-center justify-center gap-2 transition-all shadow-md group">
+                        <i class="fa-solid fa-train text-3xl group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-base">당일치기</span>
+                    </button>
+
+                    <button onclick="navigateTo('list')" class="bg-skybrand-400 hover:bg-skybrand-600 text-white rounded-2xl p-5 flex flex-col items-center justify-center gap-2 transition-all shadow-md group">
+                        <i class="fa-solid fa-umbrella-beach text-3xl group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-base">힐링 코스</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ---------------- PAGE 2: LIST VIEW ---------------- -->
+            <section id="view-list" class="view-transition hidden space-y-6">
+                <!-- 3 Destination Cards Side-by-side -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- Card 1: Gangneung Gyeongpodai -->
+                    <div class="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-md flex flex-col justify-between hover:-translate-y-1 transition-all duration-300">
+                        <div>
+                            <div class="h-56 overflow-hidden relative">
+                                <!-- Gyeongpodai SVG Card Illustration -->
+                                <svg class="w-full h-full object-cover" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#bae6fd"/>
+                                            <stop offset="100%" stop-color="#e0f2fe"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="400" height="300" fill="url(#sky-g)"/>
+                                    <!-- Lake/Sea -->
+                                    <path d="M0,170 Q200,150 400,180 L400,300 L0,300 Z" fill="#0284c7"/>
+                                    <path d="M0,210 Q200,190 400,220 L400,300 L0,300 Z" fill="#38bdf8"/>
+                                    <path d="M0,250 Q200,240 400,260 L400,300 L0,300 Z" fill="#fef08a"/>
+                                    <!-- Pavilion -->
+                                    <g transform="translate(140, 90) scale(0.65)">
+                                        <rect x="50" y="150" width="220" height="20" fill="#cbd5e1"/>
+                                        <rect x="70" y="100" width="10" height="50" fill="#78350f"/>
+                                        <rect x="120" y="100" width="10" height="50" fill="#78350f"/>
+                                        <rect x="170" y="100" width="10" height="50" fill="#78350f"/>
+                                        <rect x="220" y="100" width="10" height="50" fill="#78350f"/>
+                                        <rect x="55" y="92" width="210" height="10" fill="#059669"/>
+                                        <path d="M30,92 L60,50 L260,50 L290,92 Z" fill="#1e293b"/>
+                                        <path d="M100,50 L160,25 L220,50 Z" fill="#334155"/>
+                                    </g>
+                                    <!-- Pine Trees -->
+                                    <path d="M30,190 L50,130 L70,190 Z" fill="#047857"/>
+                                    <path d="M320,180 L345,110 L370,180 Z" fill="#065f46"/>
+                                </svg>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold text-slate-900 mb-2">강릉 경포대</h3>
+                                <p class="text-slate-600 text-sm leading-relaxed">
+                                    동해안의 아름다운 경치와 호수를 한눈에 조망할 수 있는 시원하고 고즈넉한 명소입니다.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="p-6 pt-0">
+                            <button onclick="navigateTo('detail')" class="w-full bg-skybrand-400 hover:bg-skybrand-600 text-white font-bold py-2.5 px-4 rounded-xl transition-colors shadow-sm">
+                                자세히 보기
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Busan Haeundae -->
+                    <div class="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-md flex flex-col justify-between hover:-translate-y-1 transition-all duration-300">
+                        <div>
+                            <div class="h-56 overflow-hidden relative">
+                                <!-- Busan Haeundae SVG Card Illustration -->
+                                <svg class="w-full h-full object-cover" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="sky-h" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#38bdf8"/>
+                                            <stop offset="100%" stop-color="#bae6fd"/>
+                                        </linearGradient>
+                                        <linearGradient id="sea-h" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#0284c7"/>
+                                            <stop offset="100%" stop-color="#0d9488"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="400" height="300" fill="url(#sky-h)"/>
+                                    <!-- Sun -->
+                                    <circle cx="330" cy="70" r="35" fill="#fbbf24" opacity="0.9"/>
+                                    <!-- Skyscrapers Silhouettes -->
+                                    <g fill="#0f172a" opacity="0.8">
+                                        <!-- LCT & Highrises -->
+                                        <rect x="220" y="40" width="35" height="170" rx="3"/>
+                                        <polygon points="220,40 237,20 255,40"/>
+                                        <rect x="260" y="70" width="30" height="140" rx="2"/>
+                                        <rect x="295" y="90" width="28" height="120" rx="2"/>
+                                        <rect x="185" y="100" width="30" height="110" rx="2"/>
+                                        <rect x="155" y="120" width="25" height="90" rx="2"/>
+                                    </g>
+                                    <!-- Building Glass Highlights -->
+                                    <g fill="#38bdf8" opacity="0.6">
+                                        <rect x="226" y="55" width="23" height="130"/>
+                                        <rect x="265" y="80" width="20" height="110"/>
+                                    </g>
+                                    <!-- Sea / Emerald Ocean -->
+                                    <path d="M0,170 Q150,150 400,180 L400,300 L0,300 Z" fill="url(#sea-h)"/>
+                                    <!-- Waves -->
+                                    <path d="M0,200 Q200,190 400,210 L400,300 L0,300 Z" fill="#2dd4bf" opacity="0.7"/>
+                                    <path d="M0,225 Q180,215 400,235 L400,300 L0,300 Z" fill="#ccfbf1" opacity="0.8"/>
+                                    <!-- Sandy Beach -->
+                                    <path d="M0,245 Q200,235 400,250 L400,300 L0,300 Z" fill="#fef08a"/>
+                                    <!-- Parasols on beach -->
+                                    <path d="M60,255 L75,245 L90,255 Z" fill="#ef4444"/>
+                                    <line x1="75" y1="245" x2="75" y2="265" stroke="#78350f" stroke-width="2"/>
+                                    <path d="M110,260 L125,250 L140,260 Z" fill="#3b82f6"/>
+                                    <line x1="125" y1="250" x2="125" y2="270" stroke="#78350f" stroke-width="2"/>
+                                </svg>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold text-slate-900 mb-2">부산 해운대</h3>
+                                <p class="text-slate-600 text-sm leading-relaxed">
+                                    부산의 대표적인 해수욕장과 도심이 어우러져 화려한 야경과 활기를 전해줍니다.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="p-6 pt-0">
+                            <button onclick="navigateTo('detail')" class="w-full bg-skybrand-400 hover:bg-skybrand-600 text-white font-bold py-2.5 px-4 rounded-xl transition-colors shadow-sm">
+                                자세히 보기
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Gyeongju Bulguksa -->
+                    <div class="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-md flex flex-col justify-between hover:-translate-y-1 transition-all duration-300">
+                        <div>
+                            <div class="h-56 overflow-hidden relative">
+                                <!-- Gyeongju Bulguksa SVG Card Illustration -->
+                                <svg class="w-full h-full object-cover" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="sky-b" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#fde047"/>
+                                            <stop offset="60%" stop-color="#e0f2fe"/>
+                                            <stop offset="100%" stop-color="#bae6fd"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="400" height="300" fill="url(#sky-b)"/>
+                                    <!-- Tohamsan Mountain Background -->
+                                    <path d="M0,150 Q120,90 280,140 T400,120 L400,300 L0,300 Z" fill="#15803d" opacity="0.5"/>
+                                    <path d="M0,180 Q200,130 400,160 L400,300 L0,300 Z" fill="#166534" opacity="0.7"/>
+                                    <!-- Temple Wall -->
+                                    <rect x="0" y="240" width="400" height="60" fill="#94a3b8"/>
+                                    <rect x="0" y="235" width="400" height="8" fill="#334155"/>
+                                    <!-- Dabotap Pagoda (Stone Temple Structure) -->
+                                    <g transform="translate(230, 60) scale(0.85)">
+                                        <!-- Base -->
+                                        <rect x="50" y="180" width="100" height="20" fill="#cbd5e1" rx="2"/>
+                                        <rect x="60" y="160" width="80" height="20" fill="#94a3b8"/>
+                                        <!-- Middle Pillars -->
+                                        <rect x="68" y="125" width="12" height="35" fill="#64748b"/>
+                                        <rect x="94" y="125" width="12" height="35" fill="#64748b"/>
+                                        <rect x="120" y="125" width="12" height="35" fill="#64748b"/>
+                                        <rect x="55" y="115" width="90" height="10" fill="#cbd5e1"/>
+                                        <!-- Upper Roofs & Spire -->
+                                        <path d="M50,115 L100,95 L150,115 Z" fill="#475569"/>
+                                        <rect x="85" y="70" width="30" height="25" fill="#94a3b8"/>
+                                        <path d="M70,70 L100,55 L130,70 Z" fill="#334155"/>
+                                        <!-- Finial Ornament Top -->
+                                        <circle cx="100" cy="45" r="7" fill="#f59e0b"/>
+                                        <line x1="100" y1="45" x2="100" y2="25" stroke="#f59e0b" stroke-width="4"/>
+                                    </g>
+                                    <!-- Traditional Temple Roof Left -->
+                                    <g transform="translate(10, 110)">
+                                        <rect x="20" y="60" width="130" height="40" fill="#78350f"/>
+                                        <rect x="15" y="52" width="140" height="8" fill="#059669"/>
+                                        <path d="M0,54 L20,20 L150,20 L170,54 Z" fill="#1e293b"/>
+                                        <path d="M40,20 L85,5 L130,20 Z" fill="#334155"/>
+                                    </g>
+                                    <!-- Autumn Maple Tree Right -->
+                                    <path d="M330,240 L345,170 L360,240 Z" fill="#78350f"/>
+                                    <circle cx="345" cy="150" r="35" fill="#dc2626" opacity="0.9"/>
+                                    <circle cx="325" cy="165" r="25" fill="#ea580c" opacity="0.9"/>
+                                    <circle cx="365" cy="160" r="25" fill="#f59e0b" opacity="0.9"/>
+                                </svg>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold text-slate-900 mb-2">경주 불국사</h3>
+                                <p class="text-slate-600 text-sm leading-relaxed">
+                                    천년 고도 경주의 역사와 단아한 전통 문화 유산을 한가득 간직한 명찰입니다.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="p-6 pt-0">
+                            <button onclick="navigateTo('detail')" class="w-full bg-skybrand-400 hover:bg-skybrand-600 text-white font-bold py-2.5 px-4 rounded-xl transition-colors shadow-sm">
+                                자세히 보기
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ---------------- PAGE 3: DETAIL VIEW ---------------- -->
+            <section id="view-detail" class="view-transition hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    
+                    <!-- Left Photo Vector Illustration -->
+                    <div class="h-[380px] rounded-2xl overflow-hidden shadow-md bg-sky-100">
+                        <!-- Gyeongpodai Detailed SVG -->
+                        <svg class="w-full h-full object-cover" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="sky-det" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#fdba74" />
+                                    <stop offset="40%" stop-color="#38bdf8" />
+                                    <stop offset="100%" stop-color="#0284c7" />
+                                </linearGradient>
+                            </defs>
+                            <rect width="600" height="450" fill="url(#sky-det)" />
+                            <circle cx="480" cy="140" r="55" fill="#f97316" opacity="0.85" />
+                            <path d="M0,300 Q150,260 300,290 T600,280 L600,450 L0,450 Z" fill="#0369a1" />
+                            <path d="M0,340 Q250,310 500,340 L600,330 L600,450 L0,450 Z" fill="#38bdf8" opacity="0.7" />
+                            <path d="M0,390 Q300,370 600,395 L600,450 L0,450 Z" fill="#fef08a" />
+                            <!-- Pavilion Detail -->
+                            <g transform="translate(180, 110)">
+                                <rect x="30" y="170" width="240" height="25" fill="#e2e8f0" rx="3" />
+                                <rect x="20" y="190" width="260" height="15" fill="#cbd5e1" rx="2" />
+                                <rect x="45" y="100" width="12" height="70" fill="#78350f" />
+                                <rect x="95" y="100" width="12" height="70" fill="#78350f" />
+                                <rect x="145" y="100" width="12" height="70" fill="#78350f" />
+                                <rect x="195" y="100" width="12" height="70" fill="#78350f" />
+                                <rect x="245" y="100" width="12" height="70" fill="#78350f" />
+                                <rect x="35" y="90" width="230" height="12" fill="#059669" />
+                                <path d="M15,90 L40,45 L260,45 L285,90 Z" fill="#1e293b" />
+                                <path d="M70,45 L150,15 L230,45 Z" fill="#334155" />
+                            </g>
+                            <!-- Trees -->
+                            <path d="M20,320 L40,220 L60,320 Z M35,260 L50,190 L65,260 Z" fill="#064e3b" />
+                            <path d="M520,330 L545,240 L570,330 Z" fill="#047857" />
+                        </svg>
+                    </div>
+
+                    <!-- Right Information Section -->
+                    <div class="space-y-5">
+                        <div>
+                            <h2 class="text-3xl font-extrabold text-slate-900 mb-2">강릉 경포대</h2>
+                            <p class="text-slate-600 leading-relaxed text-sm">
+                                동해안의 아름다운 경치와 호수를 한눈에 조망할 수 있는 역사적인 정자입니다. 맑은 호수와 어우러진 자연경관이 일품이며, 조선시대의 정취를 느껴볼 수 있습니다.
+                            </p>
+                        </div>
+
+                        <!-- Details Grid: Schedule & Food -->
+                        <div class="grid grid-cols-2 gap-4 border-t border-b border-slate-100 py-4">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base mb-2">추천 일정</h3>
+                                <ul class="space-y-1.5 text-xs text-slate-600">
+                                    <li class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-skybrand-400"></span>오전: 경포호 산책 및 자전거 대여</li>
+                                    <li class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-skybrand-400"></span>점심: 초당순두부 마을 식사</li>
+                                    <li class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-skybrand-400"></span>오후: 경포대 관람 및 오죽헌 방문</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base mb-2">주변 맛집</h3>
+                                <ul class="space-y-1.5 text-xs text-slate-600">
+                                    <li class="flex items-center gap-1.5"><i class="fa-solid fa-utensils text-skybrand-400"></i> 초당할머니순두부</li>
+                                    <li class="flex items-center gap-1.5"><i class="fa-solid fa-fish text-skybrand-400"></i> 해동횟집 (대게 전문)</li>
+                                    <li class="flex items-center gap-1.5"><i class="fa-solid fa-store text-skybrand-400"></i> 엄지네포장마차 (꼬막비빔밥)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Direction Box -->
+                        <div class="bg-slate-50 p-3.5 rounded-xl text-xs space-y-1">
+                            <h3 class="font-bold text-slate-800 mb-1">오시는 길</h3>
+                            <p class="text-slate-600"><span class="font-semibold text-slate-700">자가용:</span> 강릉 IC에서 경포대 방면 약 20분 소요</p>
+                            <p class="text-slate-600"><span class="font-semibold text-slate-700">대중교통:</span> 강릉역에서 202번 버스 승차 후 경포대 정류장 하차</p>
+                        </div>
+
+                        <!-- Back Button -->
+                        <div class="pt-2">
+                            <button onclick="navigateTo('list')" class="w-full bg-skybrand-400 hover:bg-skybrand-600 text-white font-bold py-3 px-6 rounded-xl transition-colors shadow-md">
+                                목록으로 돌아가기
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ================= FOOTER ================= -->
+        <footer class="bg-skybrand-400 text-white py-6 mt-6">
+            <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+                <div class="space-y-1 text-center md:text-left">
+                    <p class="font-semibold">트립플래너</p>
+                    <p class="text-sky-100">동해안 여행 | 추천 여행지 | 테마 여행 | 강릉 경포대</p>
+                </div>
+                <div class="flex items-center gap-4 text-base">
+                    <a href="#" class="hover:text-sky-200 transition-colors"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" class="hover:text-sky-200 transition-colors"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" class="hover:text-sky-200 transition-colors"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" class="hover:text-sky-200 transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+                <p class="text-sky-100">© 2026 트립컴퍼니 All Rights Reserved.</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Navigation Controller Script -->
+    <script>
+        function navigateTo(viewId) {
+            // Hide all views
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-list').classList.add('hidden');
+            document.getElementById('view-detail').classList.add('hidden');
+
+            // Show selected view
+            const targetView = document.getElementById('view-' + viewId);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+            }
+
+            // Update navbar active states
+            const navHome = document.getElementById('nav-home');
+            const navList = document.getElementById('nav-list');
+
+            if (navHome && navList) {
+                navHome.className = 'hover:text-skybrand-400 transition-colors';
+                navList.className = 'hover:text-skybrand-400 transition-colors';
+
+                if (viewId === 'home') {
+                    navHome.className = 'text-skybrand-400 font-semibold border-b-2 border-skybrand-400 pb-0.5';
+                } else if (viewId === 'list' || viewId === 'detail') {
+                    navList.className = 'text-skybrand-400 font-semibold border-b-2 border-skybrand-400 pb-0.5';
+                }
+            }
+
+            // Scroll to top smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
